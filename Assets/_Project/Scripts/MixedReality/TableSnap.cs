@@ -3,8 +3,10 @@ using UnityEngine;
 
 public class TableSnap : MonoBehaviour
 {
+    [SerializeField] private Transform playArea;
     [SerializeField] private Transform diorama;
     [SerializeField] private GameObject virtualTable;
+    [SerializeField] private Transform head;
     [SerializeField] private Vector2 footprint = new Vector2(0.8f, 1.6f);
     [SerializeField, Range(0.1f, 1f)] private float minScale = 0.5f;
 
@@ -34,7 +36,17 @@ public class TableSnap : MonoBehaviour
         float scale = Mathf.Clamp(Mathf.Min(width / footprint.x, length / footprint.y), minScale, 1f);
 
         Vector3 center = table.transform.TransformPoint(rect.center);
-        diorama.SetPositionAndRotation(center, Quaternion.LookRotation(along, Vector3.up));
+        Quaternion rotation = Quaternion.LookRotation(along, Vector3.up);
+        if (head != null && Vector3.Dot(rotation * Vector3.left, head.position - center) < 0f)
+        {
+            rotation = Quaternion.LookRotation(-along, Vector3.up);
+        }
+
+        if (playArea != null)
+        {
+            playArea.SetPositionAndRotation(new Vector3(center.x, playArea.position.y, center.z), rotation);
+        }
+        diorama.SetPositionAndRotation(center, rotation);
         diorama.localScale = Vector3.one * scale;
         virtualTable.SetActive(false);
         Debug.Log($"Table snap: diorama placed on table {rect.width:F2} x {rect.height:F2} m, scale {scale:F2}");
