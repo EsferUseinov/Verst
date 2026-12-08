@@ -6,14 +6,16 @@ public class ItemRespawner : MonoBehaviour
     [SerializeField] private float minHeight = -2f;
 
     private Rigidbody body;
+    private Transform spawnParent;
     private Vector3 spawnPosition;
     private Quaternion spawnRotation;
 
     private void Awake()
     {
         body = GetComponent<Rigidbody>();
-        spawnPosition = transform.position;
-        spawnRotation = transform.rotation;
+        spawnParent = transform.parent;
+        spawnPosition = transform.localPosition;
+        spawnRotation = transform.localRotation;
     }
 
     private void FixedUpdate()
@@ -32,7 +34,14 @@ public class ItemRespawner : MonoBehaviour
             body.angularVelocity = Vector3.zero;
         }
 
-        transform.SetPositionAndRotation(spawnPosition, spawnRotation);
+        if (spawnParent != null)
+        {
+            transform.SetPositionAndRotation(spawnParent.TransformPoint(spawnPosition), spawnParent.rotation * spawnRotation);
+        }
+        else
+        {
+            transform.SetPositionAndRotation(spawnPosition, spawnRotation);
+        }
         Debug.Log(name + " respawned");
     }
 }

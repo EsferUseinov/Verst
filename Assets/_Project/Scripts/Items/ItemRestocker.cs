@@ -34,8 +34,8 @@ public class ItemRestocker : MonoBehaviour
             current[i] = item;
             names[i] = item.name;
             parents[i] = item.transform.parent;
-            positions[i] = item.transform.position;
-            rotations[i] = item.transform.rotation;
+            positions[i] = item.transform.localPosition;
+            rotations[i] = item.transform.localRotation;
         }
     }
 
@@ -66,7 +66,9 @@ public class ItemRestocker : MonoBehaviour
                 continue;
             }
 
-            current[i] = Instantiate(entries[i].prefab, positions[i], rotations[i], parents[i]);
+            current[i] = Instantiate(entries[i].prefab, parents[i]);
+            current[i].transform.localPosition = positions[i];
+            current[i].transform.localRotation = rotations[i];
             current[i].name = names[i];
         }
     }

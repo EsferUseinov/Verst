@@ -192,12 +192,12 @@ public class BattleController : MonoBehaviour
         if (won)
         {
             wonWaves++;
-            lastResult = $"Хвилю {waveIndex} відбито";
+            lastResult = $"Хвиля {waveIndex}: відбито";
         }
         else
         {
             lives--;
-            lastResult = $"Хвилю {waveIndex} програно, втрачено життя";
+            lastResult = $"Хвиля {waveIndex}: програно, втрачено життя";
         }
 
         if (lives <= 0)
@@ -223,9 +223,10 @@ public class BattleController : MonoBehaviour
             int slot = startSlot + i;
             int column = slot % rowLength;
             int row = slot / rowLength;
+            float step = spacing * area.lossyScale.x;
             Vector3 position = area.position
-                + area.right * ((column - (rowLength - 1) * 0.5f) * spacing)
-                - area.forward * (row * spacing);
+                + area.right * ((column - (rowLength - 1) * 0.5f) * step)
+                - area.forward * (row * step);
 
             BattleUnit unit = Instantiate(stats.prefab, position, area.rotation, area);
             unit.Init(stats, bonusArmor);
@@ -288,26 +289,29 @@ public class BattleController : MonoBehaviour
                 {
                     text.AppendLine(lastResult);
                 }
-                text.AppendLine("Натисни «До битви», коли будеш готовий");
+                text.AppendLine("Почати хвилю – кнопка До битви");
                 break;
             case BattleState.Fighting:
-                text.AppendLine($"<b>Хвиля {waveIndex + 1} з {total}: бій</b>");
+                text.AppendLine($"<b>Хвиля {waveIndex + 1} з {total} – бій</b>");
                 text.AppendLine(lastResult);
-                text.AppendLine(skipRequested ? "Бій дораховується..." : "Натисни «До битви» ще раз, щоб завершити бій одразу");
+                text.AppendLine(skipRequested ? "Бій дораховується" : "Завершити одразу – кнопка До битви");
                 break;
             case BattleState.Victory:
-                text.AppendLine("<b>Перемога!</b>");
+                text.AppendLine("<b>Перемога</b>");
                 text.AppendLine($"Відбито хвиль: {wonWaves} з {total}");
-                text.AppendLine("Натисни «До битви», щоб почати знову");
+                text.AppendLine("Нова гра – кнопка До битви");
                 break;
             case BattleState.Defeat:
                 text.AppendLine("<b>Поразка</b>");
                 text.AppendLine($"Відбито хвиль: {wonWaves} з {total}");
-                text.AppendLine("Натисни «До битви», щоб почати знову");
+                text.AppendLine("Нова гра – кнопка До битви");
                 break;
         }
 
-        text.Append("<size=70%>Привід: +бійці · Редуктор: броня · Манометр: пробиття броні</size>");
+        text.AppendLine();
+        text.AppendLine("<size=70%>Привід – бійці");
+        text.AppendLine("Редуктор – броня");
+        text.Append("Манометр – пробиття</size>");
         board.text = text.ToString();
 
         for (int i = 0; i < lifeLamps.Length; i++)
@@ -365,7 +369,7 @@ public class BattleController : MonoBehaviour
     {
         if (count > 0)
         {
-            parts.Add($"{name} ×{count}");
+            parts.Add($"{name} {count}");
         }
     }
 }
